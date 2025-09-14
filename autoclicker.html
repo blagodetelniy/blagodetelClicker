@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Кликер с улучшениями</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+      color: white;
+      height: 100vh;
+      margin: 0;
+      overflow: hidden;
+    }
+    h1 {
+      margin-top: 20px;
+    }
+    #score {
+      font-size: 2em;
+      margin: 20px;
+    }
+    #clicker {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: none;
+      font-size: 1.5em;
+      background: gold;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(255,255,255,0.7);
+      transition: transform 0.1s;
+    }
+    #clicker:active {
+      transform: scale(0.9);
+    }
+    #shop {
+      margin-top: 30px;
+    }
+    .upgrade {
+      margin: 10px;
+      padding: 10px;
+      background: rgba(0,0,0,0.4);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .upgrade:hover {
+      background: rgba(0,0,0,0.6);
+    }
+    .particle {
+      position: absolute;
+      color: yellow;
+      font-size: 20px;
+      pointer-events: none;
+      animation: floatUp 1s ease-out forwards;
+    }
+    @keyframes floatUp {
+      from { opacity: 1; transform: translateY(0); }
+      to { opacity: 0; transform: translateY(-100px); }
+    }
+  </style>
+</head>
+<body>
+  <h1>🔥 Кликер с улучшениями 🔥</h1>
+  <div id="score">Очки: 0</div>
+  <button id="clicker">Клик!</button>
+
+  <div id="shop">
+    <h2>Магазин</h2>
+    <div class="upgrade" id="upgrade1">+1 очко за клик (Цена: 50)</div>
+    <div class="upgrade" id="upgrade2">Автоклик (Цена: 200)</div>
+  </div>
+
+  <script>
+    let score = 0;
+    let pointsPerClick = 1;
+    let autoClick = 0;
+
+    const scoreEl = document.getElementById("score");
+    const clicker = document.getElementById("clicker");
+    const upgrade1 = document.getElementById("upgrade1");
+    const upgrade2 = document.getElementById("upgrade2");
+
+    function updateScore() {
+      scoreEl.textContent = "Очки: " + score;
+    }
+
+    // Эффект частиц при клике
+    function createParticle(x, y, text) {
+      const particle = document.createElement("div");
+      particle.classList.add("particle");
+      particle.style.left = x + "px";
+      particle.style.top = y + "px";
+      particle.textContent = "+" + text;
+      document.body.appendChild(particle);
+
+      setTimeout(() => {
+        particle.remove();
+      }, 1000);
+    }
+
+    clicker.addEventListener("click", (e) => {
+      score += pointsPerClick;
+      updateScore();
+      createParticle(e.clientX, e.clientY, pointsPerClick);
+    });
+
+    // Улучшение 1: +1 очко за клик
+    upgrade1.addEventListener("click", () => {
+      if (score >= 50) {
+        score -= 50;
+        pointsPerClick++;
+        updateScore();
+        upgrade1.textContent = `+1 очко за клик (Цена: 50) | Уровень: ${pointsPerClick}`;
+      }
+    });
+
+    // Улучшение 2: автоклик
+    upgrade2.addEventListener("click", () => {
+      if (score >= 200) {
+        score -= 200;
+        autoClick++;
+        updateScore();
+        upgrade2.textContent = `Автоклик (Цена: 200) | Кол-во: ${autoClick}`;
+      }
+    });
+
+    // Таймер для автокликов
+    setInterval(() => {
+      if (autoClick > 0) {
+        score += autoClick;
+        updateScore();
+      }
+    }, 1000);
+  </script>
+</body>
+</html>
